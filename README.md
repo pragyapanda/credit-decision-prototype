@@ -4,7 +4,17 @@ A clickable concept of the workspace a credit analyst uses to decide how much cr
 
 **Live demo:** https://pragyapanda.github.io/credit-decision-prototype/
 
-**Try this:** Search `bright` under New application and look at how two providers' records get merged or flagged. Open Brightwater Logistics, request €300,000 on 60 day terms and read the rule by rule explanation of the suggested limit. Send it for approval, switch "Acting as" to Tomas Ekberg to give the second approval, then open Portfolio to see the new limit next to overdue approvals.
+## Start here
+
+Picture a supplier that lets business customers pay 30, 60 or 90 days after delivery. How much should a new customer be allowed to owe at once? That ceiling is the credit limit. Too low loses the sale, too high risks never getting paid. Many tools answer with one black box score that nobody can explain to sales or an auditor.
+
+Clearterm tests whether a short chain of plain policy rules can suggest a limit an analyst can read, adjust and defend. Big limits need a second approver (a senior person who also signs off), and every step goes in an audit trail, a record of who decided what and why.
+
+### What to look for in 2 minutes
+
+1. Search `bright` under New application and see two data providers' records merged or flagged.
+2. Open Brightwater Logistics, request €300,000 on 60 day terms and read the rule by rule explanation of the suggested limit.
+3. Send it for approval, switch "Acting as" to Tomas Ekberg to give the second approval, then open Portfolio.
 
 ![Limit suggestion for Brightwater Logistics, with six policy rules listed in order and the euro amount after each one](docs/screenshots/limit-suggestion-rules.png)
 
