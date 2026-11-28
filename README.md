@@ -42,6 +42,8 @@ It's not built for the buyer. Buyers never see this tool, and a self service app
 
 ## Key decisions and tradeoffs
 
+<!-- DRAFT: replace with your own words -->
+
 ### Explainable rules instead of a black box score
 
 The suggestion is a short chain of policy rules, each showing the amount before and after it. I rejected a single model score with a recommended limit. It may predict a little better, but analysts can't defend it to sales, the head of credit can't change policy without a data scientist, and an auditor can't reconstruct the decision. The cost is that rules are blunt and need someone to own them.
@@ -61,8 +63,6 @@ The rules produce a suggestion. The analyst always sets the final number, and ov
 ### Configuration per workspace
 
 Thresholds and rule factors sit in one policy object so each selling company can tune them. A rule editor UI is out of scope here, but the data shape assumes one will exist.
-
-<!-- TODO (Pragya): Check these five against what really happened. Add the one decision you argued hardest about, and who disagreed. -->
 
 ## What's faked
 
@@ -84,7 +84,8 @@ Supporting metrics:
 
 Counter metric: share of approved buyers more than 30 days past due within six months. Faster decisions that create bad debt are not a win.
 
-<!-- TODO (Pragya): Add any real before and after numbers you can share publicly, or say why you can't. -->
+<!-- DRAFT: replace with your own words -->
+The [case study](https://pragya-panda.pages.dev/work/credit-risk-platform/) covers results from the original product, which went live seven months after discovery started; every number in this prototype is simulated.
 
 ## What I'd test next
 
@@ -92,7 +93,8 @@ Whether analysts read the rule breakdown or only the number (watch five analysts
 
 ## What I learned
 
-<!-- TODO (Pragya): What I learned. Write this in your own voice: what surprised you in discovery, what you'd do differently in the first month, and what the 7 month timeline forced you to cut. -->
+<!-- DRAFT: replace with your own words -->
+Discovery and a design sprint with the credit team traced the lost time to data collection, policy checks and approval routing, not to the credit judgement itself. That's why this prototype spends its effort on merging provider records, explaining each rule and routing second approvals. On the original, starting with a manual approval flow and automating step by step, with a full audit trail, meant nobody had to trust automation before it had a record. Splitting the work into two phases is how we fit a live product into seven months: core admin, applications and rules first, then analytics, signals and AI support.
 
 ## Run locally
 
