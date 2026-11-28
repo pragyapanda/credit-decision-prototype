@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clearterm Credit Desk</title>
+<meta name="description" content="Concept prototype of a B2B credit decision workspace. Simulated data only.">
+<style>
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --surface-2:#f8fafc; --line:#e3e8ef; --line-2:#cfd7e2;
+  --ink:#0f1b2d; --ink-2:#44536a; --ink-3:#6b7a90;
+  --brand:#0b5c6b; --brand-2:#0e7486; --brand-soft:#e3f1f3; --brand-ink:#063f4a;
+  --good:#1a7f4b; --good-soft:#e6f4ec;
+  --warn:#9a5b00; --warn-soft:#fdf1dc;
+  --bad:#b42318; --bad-soft:#fdeceb;
+  --info:#2f5bd3; --info-soft:#e9effc;
+  --radius:10px; --shadow:0 1px 2px rgba(15,27,45,.06),0 1px 1px rgba(15,27,45,.04);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--brand-2)}
+button,input,select,textarea{font:inherit;color:inherit}
+.sim-banner{background:var(--ink);color:#d6e0ec;font-size:12.5px;text-align:center;padding:6px 16px}
+.sim-banner b{color:#fff}
+header.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:0 20px;height:58px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.01em;font-size:16px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo-mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center}
+.logo-mark svg{display:block}
+.tenant{font-size:12px;color:var(--ink-3);border-left:1px solid var(--line);padding-left:14px;white-space:nowrap}
+.tenant b{color:var(--ink-2);font-weight:600}
+nav.tabs{display:flex;gap:4px;margin-left:8px}
+nav.tabs a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink-2);font-weight:500;white-space:nowrap}
+nav.tabs a:hover{background:var(--surface-2)}
+nav.tabs a.active{background:var(--brand-soft);color:var(--brand-ink)}
+.role{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-3)}
+.role select{border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;background:var(--surface);font-weight:500;color:var(--ink)}
+.avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;flex:none}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:22px;letter-spacing:-.015em;margin:0 0 4px}
+h2{font-size:15px;margin:0}
+h3{font-size:13px;margin:0;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:600}
+.sub{color:var(--ink-3);margin:0}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.card-b{padding:16px 18px}
+.grid{display:grid;gap:16px}
+.g-2{grid-template-columns:1fr 1fr}
+.g-main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-ink)}
+.btn.danger{color:var(--bad);border-color:#f0c6c2}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.pill.neutral{background:var(--surface-2);color:var(--ink-2);border-color:var(--line)}
+.pill.brand{background:var(--brand-soft);color:var(--brand-ink)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.info{background:var(--info-soft);color:var(--info)}
+.src{font-family:var(--mono);font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;border:1px solid var(--line-2);color:var(--ink-2);background:var(--surface)}
+.muted{color:var(--ink-3)}
+.num{font-variant-numeric:tabular-nums}
+.right{text-align:right}
+.try{background:linear-gradient(180deg,#fff, #fbfdfd);border:1px solid #bfdfe4;border-radius:var(--radius);padding:14px 18px;margin-bottom:18px;display:flex;gap:16px;align-items:flex-start}
+.try ol{margin:4px 0 0;padding-left:20px;color:var(--ink-2)}
+.try ol li{margin:2px 0}
+.try .x{margin-left:auto}
+.try-badge{flex:none;background:var(--brand);color:#fff;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:4px 8px}
+/* search */
+.search-box{display:flex;gap:10px}
+.search-box input{flex:1;border:1px solid var(--line-2);border-radius:9px;padding:11px 14px;font-size:15px;background:var(--surface);min-width:0}
+.search-box input:focus,.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #9fd0d8;outline-offset:0;border-color:var(--brand-2)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.chip{border:1px dashed var(--line-2);background:transparent;border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer;color:var(--ink-2)}
+.chip:hover{border-color:var(--brand-2);color:var(--brand-ink)}
+.result{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.result:last-child{border-bottom:0}
+.result .name{font-weight:650;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--ink-3);font-size:12.5px;margin-top:2px}
+.hint{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;border-radius:8px;padding:8px 10px}
+.hint.merge{background:var(--info-soft);color:#21419a}
+.hint.dup{background:var(--warn-soft);color:#7a4800}
+.hint svg{flex:none;margin-top:2px}
+.prov-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3)}
+/* forms */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.field input,.field select,.field textarea{border:1px solid var(--line-2);border-radius:8px;padding:9px 11px;background:var(--surface);min-width:0}
+.field .help{font-size:12px;color:var(--ink-3)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+dl.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+dl.facts dt{color:var(--ink-3);font-size:12.5px}
+dl.facts dd{margin:0;font-weight:550;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;text-align:right}
+/* suggestion */
+.suggest{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big{font-size:32px;font-weight:700;letter-spacing:-.02em}
+.rules{list-style:none;margin:0;padding:0}
+.rule{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.rule:first-child{border-top:0}
+.rule .dot{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;font-family:var(--mono)}
+.rule.applied .dot{background:var(--brand-soft);color:var(--brand-ink)}
+.rule.skipped .dot{background:var(--surface-2);color:var(--ink-3)}
+.rule.skipped .rt{color:var(--ink-3)}
+.rule .rt{font-weight:600}
+.rule .rd{color:var(--ink-3);font-size:12.5px;grid-column:2}
+.rule .rv{text-align:right;font-weight:650;white-space:nowrap}
+.rule .eff{display:block;font-size:11.5px;font-weight:600}
+.eff.down{color:var(--warn)} .eff.none{color:var(--ink-3)} .eff.base{color:var(--brand-ink)}
+.callout{border-radius:8px;padding:10px 12px;font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.callout.warn{background:var(--warn-soft);color:#6e4100}
+.callout.info{background:var(--info-soft);color:#21419a}
+.callout.good{background:var(--good-soft);color:#125c36}
+.callout.bad{background:var(--bad-soft);color:#8d1b12}
+/* stepper */
+.stepper{display:flex;gap:0;margin:0;padding:0;list-style:none;overflow-x:auto}
+.stepper li{flex:1;min-width:120px;position:relative;padding:0 8px 0 0}
+.stepper .bar{height:4px;border-radius:4px;background:var(--line);margin-bottom:8px}
+.stepper li.done .bar{background:var(--brand-2)}
+.stepper li.current .bar{background:linear-gradient(90deg,var(--brand-2) 50%,var(--line) 50%)}
+.stepper li.skip .bar{background:repeating-linear-gradient(45deg,var(--line),var(--line) 4px,transparent 4px,transparent 8px)}
+.stepper .sl{font-size:12.5px;font-weight:600;color:var(--ink-3)}
+.stepper li.done .sl,.stepper li.current .sl{color:var(--ink)}
+.stepper .ss{font-size:11.5px;color:var(--ink-3)}
+.audit{list-style:none;margin:0;padding:0}
+.audit li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.audit li:first-child{border-top:0}
+.audit .when{font-size:12px;color:var(--ink-3)}
+/* tables */
+table.t{width:100%;border-collapse:collapse}
+table.t th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);text-align:left;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+table.t td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t tbody tr.click{cursor:pointer}
+table.t tbody tr.click:hover{background:#f9fbfc}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer;color:var(--ink-2)}
+.filters button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px}
+.kpi .kl{font-size:12px;color:var(--ink-3);font-weight:600}
+.kpi .kv{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.kpi .ks{font-size:12px;color:var(--ink-3)}
+/* bullet bars */
+.bars{display:flex;flex-direction:column;gap:12px}
+.brow{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 150px;gap:12px;align-items:center;position:relative}
+.brow .bn{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:14px;background:#e9eef3;border-radius:4px;position:relative}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--brand-2)}
+.fill.warn{background:#c98a14}
+.fill.bad{background:var(--bad)}
+.over{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);right:0}
+.bv{font-size:12.5px;text-align:right;white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2)}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.stage-bars .brow{grid-template-columns:minmax(110px,150px) minmax(0,1fr) 40px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:7px 9px;border-radius:7px;z-index:50;max-width:260px;opacity:0;transition:opacity .1s}
+.empty{padding:28px;text-align:center;color:var(--ink-3)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:9px;font-weight:500;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100% - 32px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--ink-3);font-size:12px}
+@media (max-width:980px){
+  .g-main,.g-2{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tenant{display:none}
+}
+@media (max-width:720px){
+  .top-inner{flex-wrap:wrap;height:auto;padding:10px 16px;gap:10px}
+  nav.tabs{order:3;width:100%;margin:0;overflow-x:auto}
+  .role span.lbl{display:none}
+  .role{margin-left:auto}
+  .role select{max-width:200px;font-size:13px}
+  .role .avatar{display:none}
+  main{padding:18px 16px 56px}
+  footer{padding:0 16px 32px}
+  h1{font-size:19px}
+  .row2{grid-template-columns:1fr}
+  .search-box{flex-direction:column}
+  .result{grid-template-columns:1fr}
+  .brow{grid-template-columns:1fr auto;gap:4px 10px}
+  .brow .track{grid-column:1/-1;grid-row:2}
+  .stage-bars .brow{grid-template-columns:1fr auto}
+  .try{flex-direction:column;gap:8px}
+  .try .x{position:static;margin:0}
+  table.t.stack thead{display:none}
+  table.t.stack,table.t.stack tbody,table.t.stack tr,table.t.stack td{display:block;width:100%}
+  table.t.stack tr{border-bottom:1px solid var(--line);padding:10px 14px}
+  table.t.stack td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:12px;text-align:right}
+  table.t.stack td::before{content:attr(data-l);color:var(--ink-3);font-size:12px;text-align:left}
+  table.t.stack td.first{display:block;text-align:left;font-size:14.5px}
+  table.t.stack td.first::before{content:none}
+  .kpi .kv{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="sim-banner"><b>Concept prototype.</b> Every company, person, provider and number here is invented. Data resets when you reload.</div>
+<header class="top">
+  <div class="top-inner">
+    <a class="logo" href="#cases" aria-label="Clearterm home">
+      <span class="logo-mark"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3 3 7-7" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      Clearterm
+    </a>
+    <span class="tenant">Workspace <b>Halvard Supply Co.</b></span>
+    <nav class="tabs" aria-label="Main">
+      <a href="#cases" data-nav="cases">Cases</a>
+      <a href="#search" data-nav="search">New application</a>
+      <a href="#portfolio" data-nav="portfolio">Portfolio</a>
+    </nav>
+    <div class="role">
+      <span class="lbl">Acting as</span>
+      <span class="avatar" id="role-avatar"></span>
+      <label class="sr" for="role-select">Acting as</label>
+      <select id="role-select"></select>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<footer>Clearterm is a fictional brand built for a portfolio. No real company, provider or person is represented.</footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Simulated data ---------- */
+const USERS = {
+  maya:  {id:"maya",  name:"Maya Lindqvist", title:"Credit analyst", initials:"ML", color:"#0e7486"},
+  tomas: {id:"tomas", name:"Tomas Ekberg",   title:"Head of credit", initials:"TE", color:"#5a4fcf"},
+  ruth:  {id:"ruth",  name:"Ruth Okafor",    title:"Credit analyst", initials:"RO", color:"#a2541b"}
+};
+const POLICY = { secondApprovalAbove: 250000, overrideTolerance: 0.20, approvalSlaDays: 2 };
+
+// Two simulated providers. Records overlap, with small differences, so the merge has work to do.
+const PROVIDER_ALPHA = [
+  {reg:"NL81234567", name:"Brightwater Logistics B.V.", country:"NL", city:"Rotterdam", address:"Havenweg 14, Rotterdam", revenue:4800000, founded:2011, score:78},
+  {reg:"DE44120987", name:"Kestrel Foods GmbH", country:"DE", city:"Hamburg", address:"Speicherstraße 8, Hamburg", revenue:12600000, founded:2004, score:71},
+  {reg:"DE44129910", name:"Kestrel Food Group GmbH", country:"DE", city:"Hamburg", address:"Speicherstraße 8, Hamburg", revenue:2100000, founded:2019, score:64},
+  {reg:"SE55667788", name:"Northfield Tooling AB", country:"SE", city:"Gothenburg", address:"Verkstadsgatan 3, Gothenburg", revenue:6900000, founded:1998, score:83},
+  {reg:"GB12093344", name:"Oakridge Builders Ltd", country:"GB", city:"Leeds", address:"7 Mill Lane, Leeds", revenue:1500000, founded:2024, score:69},
+  {reg:"ES33445566", name:"Solano Packaging S.L.", country:"ES", city:"Valencia", address:"Calle del Puerto 22, Valencia", revenue:3300000, founded:2009, score:52},
+  {reg:"IE77881122", name:"Tidewell Pharma Distribution Ltd", country:"IE", city:"Cork", address:"Unit 4, Marina Park, Cork", revenue:21000000, founded:2001, score:88}
+];
+const PROVIDER_BETA = [
+  {reg:"NL81234567", name:"Brightwater Logistics BV", country:"NL", city:"Rotterdam", revenue:4750000, employees:86, payDays:4},
+  {reg:"GB09876543", name:"Brightwater Marine Services Ltd", country:"GB", city:"Southampton", revenue:900000, employees:12, payDays:11},
+  {reg:"DE44120987", name:"Kestrel Foods GmbH", country:"DE", city:"Hamburg", revenue:12600000, employees:140, payDays:9},
+  {reg:"SE55667788", name:"Northfield Tooling Aktiebolag", country:"SE", city:"Gothenburg", revenue:7000000, employees:61, payDays:2},
+  {reg:"ES33445566", name:"Solano Packaging SL", country:"ES", city:"Valencia", revenue:3300000, employees:40, payDays:24},
+  {reg:"IE77881122", name:"Tidewell Pharma Distribution", country:"IE", city:"Cork", revenue:20500000, employees:210, payDays:3},
+  {reg:"IT99001122", name:"Vantor Elettrica S.p.A.", country:"IT", city:"Turin", revenue:8400000, employees:95, payDays:7}
+];
+
+function mergeProviders(){
+  const byReg = new Map();
+  PROVIDER_ALPHA.forEach(a => byReg.set(a.reg, {reg:a.reg, alpha:a, beta:null}));
+  PROVIDER_BETA.forEach(b => {
+    const e = byReg.get(b.reg);
+    if (e) e.beta = b; else byReg.set(b.reg, {reg:b.reg, alpha:null, beta:b});
+  });
+  const list = [...byReg.values()].map(e => {
+    const a = e.alpha, b = e.beta;
+    const c = {
+      id: e.reg, reg: e.reg,
+      name: (a||b).name, altName: a && b && a.name !== b.name ? b.name : null,
+      country: (a||b).country, city: (a||b).city, address: a ? a.address : null,
+      revenue: a ? a.revenue : b.revenue, revenueAlt: a && b && a.revenue !== b.revenue ? b.revenue : null,
+      founded: a ? a.founded : null, score: a ? a.score : null,
+      employees: b ? b.employees : null, payDays: b ? b.payDays : null,
+      sources: [a?"A":null, b?"B":null].filter(Boolean)
+    };
+    return c;
+  });
+  // Duplicate hints: similar names or shared address, but different registration numbers.
+  list.forEach(c => {
+    const stem = normStem(c.name);
+    if (c.sources.length === 2) return; // merged records are trusted, only lookalikes get flagged
+    list.forEach(o => {
+      if (o === c) return;
+      if (c.address && o.address && c.address === o.address) c.dupHint = {other:o, why:"same street address"};
+      else if (!c.dupHint && normStem(o.name) === stem) c.dupHint = {other:o, why:"a similar name"};
+    });
+  });
+  return list.sort((x,y)=>x.name.localeCompare(y.name));
+}
+function normStem(n){ return n.toLowerCase().replace(/[^a-z ]/g,"").split(" ")[0]; }
+const COMPANIES = mergeProviders();
+const companyById = id => COMPANIES.find(c=>c.id===id);
+
+/* ---------- Rules: every step is visible ---------- */
+function suggestLimit(c, app){
+  const steps = [];
+  const year = new Date().getFullYear();
+  let v = Math.min(c.revenue * 0.15, 750000);
+  steps.push({code:"R1", title:"Base limit from revenue", detail:`15% of annual revenue (${eur(c.revenue)}), capped at ${eur(750000)}.`, effect:"base", value:v, applied:true});
+
+  if (c.score == null){
+    v = v * 0.8;
+    steps.push({code:"R2", title:"Risk score missing", detail:"No score from Provider Alpha. Conservative factor of 0.8 applied.", effect:"down", factor:0.8, value:v, applied:true});
+  } else if (c.score < 45){
+    v = 0;
+    steps.push({code:"R2", title:`Risk score ${c.score} (below 45)`, detail:"Below policy floor. Suggest decline, analyst may refer.", effect:"down", value:v, applied:true});
+  } else {
+    const f = c.score >= 75 ? 1 : c.score >= 60 ? 0.75 : 0.5;
+    v = v * f;
+    steps.push({code:"R2", title:`Risk score ${c.score}`, detail:"75 and up: factor 1.0. 60 to 74: 0.75. 45 to 59: 0.5.", effect: f<1?"down":"none", factor:f, value:v, applied:f<1});
+  }
+
+  if (c.payDays == null){
+    v = v * 0.9;
+    steps.push({code:"R3", title:"Payment history missing", detail:"No payment behaviour from Provider Beta. Factor of 0.9 applied.", effect:"down", factor:0.9, value:v, applied:true});
+  } else {
+    const f = c.payDays <= 5 ? 1 : c.payDays <= 20 ? 0.85 : 0.6;
+    v = v * f;
+    steps.push({code:"R3", title:`Pays ${c.payDays} days late on average`, detail:"Up to 5 days: 1.0. 6 to 20 days: 0.85. Over 20 days: 0.6.", effect:f<1?"down":"none", factor:f, value:v, applied:f<1});
+  }
+
+  const age = c.founded ? year - c.founded : null;
+  if (age != null && age < 3){
+    const before = v; v = Math.min(v, 50000);
+    steps.push({code:"R4", title:`Young company (${age} ${age===1?"year":"years"} trading)`, detail:`Companies under 3 years are capped at ${eur(50000)}.`, effect: v<before?"down":"none", value:v, applied:v<before});
+  } else {
+    steps.push({code:"R4", title:"Trading history", detail: age==null ? "Founding year unknown, cap not applied. Check manually." : `${age} years trading. No cap.`, effect:"none", value:v, applied:false});
+  }
+
+  const tf = app.terms >= 90 ? 0.8 : app.terms >= 60 ? 0.9 : 1;
+  v = v * tf;
+  steps.push({code:"R5", title:`Payment terms of ${app.terms} days`, detail:"30 days: 1.0. 60 days: 0.9. 90 days: 0.8.", effect: tf<1?"down":"none", factor:tf, value:v, applied:tf<1});
+
+  const before = v; v = Math.min(v, app.requested);
+  steps.push({code:"R6", title:"Never above the requested amount", detail:`Sales requested ${eur(app.requested)}.`, effect: v<before?"down":"none", value:v, applied:v<before});
+
+  const final = Math.floor(v/5000)*5000;
+  return {steps, value: final};
+}
+
+/* ---------- State ---------- */
+const DAY = 86400000;
+const now = Date.now();
+const ago = d => now - d*DAY;
+let seq = 1040;
+const state = {
+  role: "maya",
+  caseFilter: "open",
+  showTry: true,
+  cases: [],
+  accounts: [
+    {name:"Aldmoor Retail Group", limit:600000, exposure:512000},
+    {name:"Kestrel Foods GmbH", limit:450000, exposure:471500},
+    {name:"Lumen Hospitality BV", limit:300000, exposure:141000},
+    {name:"Northfield Tooling AB", limit:400000, exposure:362000},
+    {name:"Pellucid Labs Oy", limit:120000, exposure:23000},
+    {name:"Quayside Marine Ltd", limit:220000, exposure:198500},
+    {name:"Ravelstone Construction", limit:350000, exposure:149800},
+    {name:"Sundial Textiles S.A.", limit:90000, exposure:61200},
+    {name:"Thornbury Wholesale", limit:180000, exposure:84000}
+  ]
+};
+function seedCase(o){
+  const c = Object.assign({id:"CR-"+(seq++), history:[]}, o);
+  state.cases.push(c); return c;
+}
+// Seeded cases (invented), spread across stages so the queue and portfolio have shape.
+seedCase({company:"Vantor Elettrica S.p.A.", companyId:"IT99001122", requested:180000, suggested:155000, limit:155000, terms:60, stage:"approval2", owner:"ruth", submittedBy:"ruth", stageSince:ago(4), created:ago(6),
+  history:[{who:"ruth",at:ago(6),text:"Created application from merged provider record."},{who:"ruth",at:ago(4),text:"Set limit to €155,000 and sent for second approval (override above tolerance)."}]});
+seedCase({company:"Quayside Marine Ltd", requested:300000, suggested:260000, limit:260000, terms:30, stage:"approval2", owner:"maya", submittedBy:"maya", stageSince:ago(3), created:ago(5),
+  history:[{who:"maya",at:ago(5),text:"Created application."},{who:"maya",at:ago(3),text:"Sent €260,000 for second approval."}]});
+seedCase({company:"Aldmoor Retail Group", requested:750000, suggested:600000, limit:700000, terms:60, stage:"approval2", owner:"ruth", submittedBy:"ruth", stageSince:ago(1), created:ago(2),
+  history:[{who:"ruth",at:ago(2),text:"Limit increase request from sales."},{who:"ruth",at:ago(1),text:"Override to €700,000 with reason: seasonal volume, guaranteed by parent."}]});
+seedCase({company:"Pellucid Labs Oy", requested:60000, suggested:null, limit:null, terms:30, stage:"review", owner:"maya", stageSince:ago(1), created:ago(1),
+  history:[{who:"maya",at:ago(1),text:"Created application. Waiting for financial statements."}]});
+seedCase({company:"Harrowgate Feeds Ltd", requested:95000, suggested:null, limit:null, terms:30, stage:"review", owner:"ruth", stageSince:ago(0.3), created:ago(0.3),
+  history:[{who:"ruth",at:ago(0.3),text:"Created application."}]});
+seedCase({company:"Solano Packaging S.L.", companyId:"ES33445566", requested:120000, suggested:65000, limit:null, terms:60, stage:"decision", owner:"ruth", stageSince:ago(3), created:ago(4),
+  history:[{who:"ruth",at:ago(4),text:"Created application."},{who:"ruth",at:ago(3),text:"Data confirmed. Suggestion €65,000."}]});
+seedCase({company:"Lumen Hospitality BV", requested:300000, suggested:300000, limit:300000, terms:30, stage:"approved", owner:"maya", submittedBy:"maya", approver:"tomas", stageSince:ago(9), created:ago(12),
+  history:[{who:"maya",at:ago(12),text:"Created application."},{who:"tomas",at:ago(9),text:"Second approval given."}]});
+seedCase({company:"Thornbury Wholesale", requested:200000, suggested:180000, limit:180000, terms:30, stage:"approved", owner:"ruth", submittedBy:"ruth", stageSince:ago(14), created:ago(15),
+  history:[{who:"ruth",at:ago(15),text:"Created application."},{who:"ruth",at:ago(14),text:"Approved within analyst authority."}]});
+seedCase({company:"Gravenor Steelworks", requested:400000, suggested:0, limit:null, terms:90, stage:"declined", owner:"maya", stageSince:ago(7), created:ago(8),
+  history:[{who:"maya",at:ago(8),text:"Created application."},{who:"maya",at:ago(7),text:"Declined: risk score below policy floor."}]});
+
+const STAGES = [
+  {key:"review",   label:"Data review"},
+  {key:"decision", label:"Analyst decision"},
+  {key:"approval2",label:"Second approval"},
+  {key:"approved", label:"Approved"},
+  {key:"declined", label:"Declined"}
+];
+const stageLabel = k => (STAGES.find(s=>s.key===k)||{}).label || k;
+const OPEN = ["review","decision","approval2"];
+const isOverdue = c => OPEN.includes(c.stage) && (now - c.stageSince) > POLICY.approvalSlaDays*DAY;
+
+/* ---------- Helpers ---------- */
+function eur(n){ if(n==null) return "n/a"; return "€" + Math.round(n).toLocaleString("en-GB"); }
+function eurShort(n){ if(n>=1e6) return "€"+(n/1e6).toFixed(n>=1e7?0:1).replace(/\.0$/,"")+"M"; if(n>=1e3) return "€"+Math.round(n/1e3)+"k"; return "€"+n; }
+function esc(s){ return String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+function rel(t){ const d=(now-t)/DAY; if(d<1) return Math.max(1,Math.round(d*24))+"h ago"; return Math.round(d)+"d ago"; }
+function stagePill(c){
+  const map={review:"neutral",decision:"brand",approval2:"info",approved:"good",declined:"bad"};
+  return `<span class="pill ${map[c.stage]}">${stageLabel(c.stage)}</span>` + (isOverdue(c)?` <span class="pill warn" title="Older than the ${POLICY.approvalSlaDays} day target">⚠ Overdue</span>`:"");
+}
+function avatar(uid,size){ const u=USERS[uid]; if(!u) return ""; return `<span class="avatar" style="background:${u.color};${size?`width:${size}px;height:${size}px;font-size:${size*.38}px`:""}" title="${esc(u.name)}">${u.initials}</span>`; }
+function toast(msg){ document.querySelectorAll(".toast").forEach(x=>x.remove()); const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
+const ICON_INFO = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M8 7v4M8 4.6v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const ICON_LINK = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M9 11.5l-1 1A2.5 2.5 0 014.5 9l1-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const ICON_WARN = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.8l6.5 11.4H1.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.3v3.2M8 11.4v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+/* ---------- Views ---------- */
+const app = document.getElementById("app");
+
+function tryPanel(){
+  if(!state.showTry) return "";
+  return `<section class="try" aria-label="Try this">
+    <span class="try-badge">Try this</span>
+    <div>
+      <strong>A three minute walk through the analyst flow</strong>
+      <ol>
+        <li>Go to <a href="#search">New application</a> and search <b>bright</b>. Two providers return overlapping records: one pair is merged, one lookalike is flagged.</li>
+        <li>Open <b>Brightwater Logistics</b>, request <b>€300,000</b> on 60 day terms and read why the rules suggest that limit.</li>
+        <li>Send it for approval. It's above ${eurShort(POLICY.secondApprovalAbove)}, so it needs a second approver. Switch <b>Acting as</b> to Tomas Ekberg and approve it.</li>
+        <li>Check <a href="#portfolio">Portfolio</a>: the new limit shows up, next to overdue approvals.</li>
+      </ol>
+    </div>
+    <button class="btn ghost sm x" data-act="hide-try" aria-label="Hide the try this panel">Hide</button>
+  </section>`;
+}
+
+function viewCases(){
+  const f = state.caseFilter;
+  const list = state.cases.filter(c => f==="all" ? true : f==="open" ? OPEN.includes(c.stage) : f==="mine" ? (c.owner===state.role || (c.stage==="approval2" && state.role==="tomas")) : f==="overdue" ? isOverdue(c) : !OPEN.includes(c.stage))
+    .sort((a,b)=> (isOverdue(b)-isOverdue(a)) || (b.stageSince-a.stageSince));
+  const counts = {open: state.cases.filter(c=>OPEN.includes(c.stage)).length, overdue: state.cases.filter(isOverdue).length};
+  const btn = (k,l) => `<button class="${f===k?"on":""}" data-filter="${k}">${l}</button>`;
+  app.innerHTML = `${tryPanel()}
+  <div class="page-head">
+    <div><h1>Credit cases</h1><p class="sub">${counts.open} open, ${counts.overdue} past the ${POLICY.approvalSlaDays} day target</p></div>
+    <a class="btn primary" href="#search">+ New application</a>
+  </div>
+  <div class="card">
+    <div class="card-h"><div class="filters" role="group" aria-label="Filter cases">${btn("open","Open")}${btn("mine",state.role==="tomas"?"Waiting on me":"Mine")}${btn("overdue","Overdue")}${btn("closed","Closed")}${btn("all","All")}</div></div>
+    ${list.length? `<table class="t stack">
+      <thead><tr><th>Case</th><th>Stage</th><th class="right">Requested</th><th class="right">Suggested</th><th class="right">Limit</th><th>Owner</th><th>In stage</th></tr></thead>
+      <tbody>${list.map(c=>`<tr class="click" data-href="#case/${c.id}" tabindex="0">
+        <td class="first" data-l="Case"><div style="font-weight:600">${esc(c.company)}</div><div class="muted" style="font-size:12px">${c.id} · ${c.terms} day terms</div></td>
+        <td data-l="Stage"><span>${stagePill(c)}</span></td>
+        <td data-l="Requested" class="right num">${eur(c.requested)}</td>
+        <td data-l="Suggested" class="right num">${eur(c.suggested)}</td>
+        <td data-l="Limit" class="right num" style="font-weight:600">${eur(c.limit)}</td>
+        <td data-l="Owner">${avatar(c.owner,24)}</td>
+        <td data-l="In stage" class="muted">${rel(c.stageSince)}</td>
+      </tr>`).join("")}</tbody></table>` : `<div class="empty">Nothing here. Try another filter.</div>`}
+  </div>`;
+}
+
+function viewSearch(q){
+  q = q || "";
+  const term = q.trim().toLowerCase();
+  const res = term ? COMPANIES.filter(c => (c.name+" "+(c.altName||"")+" "+c.reg+" "+c.city).toLowerCase().includes(term)) : [];
+  app.innerHTML = `${tryPanel()}
+  <div class="page-head"><div><h1>New credit application</h1><p class="sub">Find the buyer. Results combine two data providers into one list.</p></div></div>
+  <div class="card" style="margin-bottom:16px"><div class="card-b">
+    <form class="search-box" id="search-form" role="search">
+      <label class="sr" for="q">Company name, registration number or city</label>
+      <input id="q" name="q" value="${esc(q)}" placeholder="Company name, registration number or city" autocomplete="off">
+      <button class="btn primary" type="submit">Search providers</button>
+    </form>
+    <div class="chips"><span class="muted" style="font-size:12.5px">Examples:</span>
+      ${["bright","kestrel","tidewell","oakridge","solano"].map(s=>`<button class="chip" data-q="${s}">${s}</button>`).join("")}
+    </div>
+  </div></div>
+  ${term ? `<div class="card">
+    <div class="card-h"><h2>${res.length} ${res.length===1?"company":"companies"}</h2>
+      <div class="prov-legend"><span><span class="src">A</span> Provider Alpha (registry, score)</span><span><span class="src">B</span> Provider Beta (payments)</span></div></div>
+    ${res.length ? res.map(resultRow).join("") : `<div class="empty">No match in either provider. In the real product this is where you'd add the company by hand.</div>`}
+  </div>` : `<div class="card"><div class="empty">Search to see merged results. Both providers are simulated and respond instantly.</div></div>`}`;
+  const input = document.getElementById("q");
+  if(!term) input.focus();
+}
+function resultRow(c){
+  const merged = c.sources.length===2;
+  return `<div class="result">
+    <div>
+      <div class="name">${esc(c.name)}</div>
+      <div class="meta"><span>${c.reg}</span><span>${esc(c.city)}, ${c.country}</span><span>Revenue ${eurShort(c.revenue)}</span>${c.score!=null?`<span>Score ${c.score}</span>`:""}
+        <span style="display:inline-flex;gap:4px">${c.sources.map(s=>`<span class="src" title="Provider ${s==="A"?"Alpha":"Beta"}">${s}</span>`).join("")}</span></div>
+    </div>
+    <div><a class="btn sm ${c.dupHint?"":"primary"}" href="#apply/${c.id}">Start application</a></div>
+    ${merged?`<div class="hint merge">${ICON_LINK}<span>Merged 2 records on registration number ${c.reg}.${c.altName?` Provider Beta calls it “${esc(c.altName)}”.`:""}${c.revenueAlt?` Revenue differs slightly (${eurShort(c.revenueAlt)}), Alpha's figure is used.`:""}</span></div>`:""}
+    ${c.dupHint?`<div class="hint dup">${ICON_WARN}<span>Possible duplicate: shares ${c.dupHint.why} with <b>${esc(c.dupHint.other.name)}</b> but has a different registration number. Check you've got the right legal entity before you apply.</span></div>`:""}
+  </div>`;
+}
+
+function viewApply(id){
+  const c = companyById(id);
+  if(!c){ app.innerHTML = `<div class="card"><div class="empty">Company not found. <a href="#search">Back to search</a></div></div>`; return; }
+  const draft = state.draft && state.draft.id===id ? state.draft : (state.draft = {id, requested: c.id==="NL81234567"?300000:100000, terms:60, reason:"New customer, first order expected next month."});
+  const sug = suggestLimit(c, draft);
+  const need2 = sug.value > POLICY.secondApprovalAbove;
+  const year = new Date().getFullYear();
+  app.innerHTML = `
+  <div class="page-head"><div><a href="#search" class="muted" style="text-decoration:none">← Search</a><h1>${esc(c.name)}</h1><p class="sub">${c.reg} · ${esc(c.city)}, ${c.country}</p></div></div>
+  <div class="grid g-main">
+    <div class="grid" style="align-content:start">
+      <div class="card"><div class="card-h"><h2>Application</h2><span class="pill neutral">Draft</span></div><div class="card-b">
+        <form id="apply-form">
+          <div class="row2">
+            <div class="field"><label for="req">Requested limit (EUR)</label><input id="req" type="number" min="5000" step="5000" value="${draft.requested}" inputmode="numeric"><span class="help">What sales asked for.</span></div>
+            <div class="field"><label for="terms">Payment terms</label><select id="terms">${[30,60,90].map(t=>`<option value="${t}" ${t==draft.terms?"selected":""}>${t} days</option>`).join("")}</select><span class="help">Longer terms reduce the suggestion.</span></div>
+          </div>
+          <div class="field"><label for="why">Reason for request</label><textarea id="why" rows="2">${esc(draft.reason)}</textarea></div>
+          <div class="field"><label>Requested by</label><input value="Jonas Weber, Sales (Benelux)" disabled></div>
+        </form>
+      </div></div>
+      <div class="card"><div class="card-h"><h2>Company data</h2><div class="prov-legend"><span><span class="src">A</span> Alpha</span><span><span class="src">B</span> Beta</span></div></div><div class="card-b">
+        <dl class="facts">
+          <dt>Legal name</dt><dd>${esc(c.name)} <span class="src">${c.sources.includes("A")?"A":"B"}</span></dd>
+          <dt>Annual revenue</dt><dd class="num">${eur(c.revenue)} <span class="src">${c.sources.includes("A")?"A":"B"}</span></dd>
+          <dt>Founded</dt><dd>${c.founded? `${c.founded} (${year-c.founded} years) <span class="src">A</span>` : `<span class="pill warn">Missing</span>`}</dd>
+          <dt>Risk score</dt><dd>${c.score!=null? `${c.score} / 100 <span class="src">A</span>` : `<span class="pill warn">Missing</span>`}</dd>
+          <dt>Days late, average</dt><dd>${c.payDays!=null? `${c.payDays} days <span class="src">B</span>` : `<span class="pill warn">Missing</span>`}</dd>
+          <dt>Employees</dt><dd>${c.employees!=null? `${c.employees} <span class="src">B</span>` : `<span class="pill neutral">Not provided</span>`}</dd>
+        </dl>
+      </div></div>
+    </div>
+    <div class="card" style="align-self:start" id="suggest-card">${suggestionPanel(c, draft, sug, need2)}</div>
+  </div>`;
+}
+function suggestionPanel(c, draft, sug, need2){
+  const declineHint = sug.value === 0;
+  return `<div class="card-h"><h2>Suggested limit</h2><span class="pill brand">Rule set v3 · simulated</span></div>
+  <div class="card-b">
+    <div class="suggest"><span class="big num">${eur(sug.value)}</span><span class="muted">of ${eur(draft.requested)} requested</span></div>
+    <p class="muted" style="margin:4px 0 14px;font-size:12.5px">Each rule below shows its effect. Rounded down to the nearest €5,000.</p>
+    <ol class="rules">${sug.steps.map(s=>`<li class="rule ${s.applied||s.effect==="base"?"applied":"skipped"}">
+      <span class="dot">${s.code}</span>
+      <span class="rt">${esc(s.title)}</span>
+      <span class="rv num">${eur(s.value)}<span class="eff ${s.effect}">${s.effect==="base"?"Starting point":s.applied?(s.factor?"× "+s.factor:"Capped"):"No change"}</span></span>
+      <span class="rd">${esc(s.detail)}</span>
+    </li>`).join("")}</ol>
+    <div style="margin-top:14px">
+      ${declineHint ? `<div class="callout bad">${ICON_WARN}<span>The rules suggest declining. You can still send a limit with a written reason, and it'll go to a second approver.</span></div>`
+       : need2 ? `<div class="callout info">${ICON_INFO}<span>Above ${eur(POLICY.secondApprovalAbove)}, so this needs a second approver from the Head of credit after you submit.</span></div>`
+       : `<div class="callout good">${ICON_INFO}<span>Within analyst authority. You can approve this yourself.</span></div>`}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn primary" data-act="create-case">Create case</button>
+      <a class="btn ghost" href="#search">Cancel</a>
+    </div>
+  </div>`;
+}
+
+function viewCase(id){
+  const c = state.cases.find(x=>x.id===id);
+  if(!c){ app.innerHTML = `<div class="card"><div class="empty">Case not found. <a href="#cases">Back to cases</a></div></div>`; return; }
+  const co = c.companyId ? companyById(c.companyId) : null;
+  const sug = co ? suggestLimit(co, {requested:c.requested, terms:c.terms}) : null;
+  const role = state.role;
+  const needs2 = lim => lim > POLICY.secondApprovalAbove || (c.suggested!=null && lim > c.suggested*(1+POLICY.overrideTolerance)) || (c.suggested===0 && lim>0);
+  const order = ["review","decision","approval2","approved"];
+  const idx = c.stage==="declined" ? -1 : order.indexOf(c.stage);
+  const skip2 = (c.stage==="approved" && !c.approver);
+  const stepper = `<ol class="stepper" aria-label="Case stages">${order.map((k,i)=>{
+      let cls = c.stage==="declined" ? "" : i<idx ? "done" : i===idx ? (k==="approved"?"done":"current") : "";
+      if(k==="approval2" && skip2) cls="skip";
+      const sub = k==="approval2" ? (skip2 ? "Not needed" : `Above ${eurShort(POLICY.secondApprovalAbove)} or overrides`) : k==="review" ? "Provider data checked" : k==="decision" ? "Analyst sets limit" : (c.stage==="declined"?"":"Limit active");
+      return `<li class="${cls}"><div class="bar"></div><div class="sl">${stageLabel(k)}</div><div class="ss">${sub}</div></li>`;
+    }).join("")}</ol>`;
+
+  let actions = "";
+  if (c.stage==="review"){
+    actions = role==="tomas" ? `<p class="muted">Waiting for the analyst to confirm the data.</p>`
+     : `<p style="margin-top:0">Provider data is attached. Confirm it matches the application before deciding.</p><button class="btn primary" data-act="confirm-data">Data looks right</button>`;
+  } else if (c.stage==="decision"){
+    if(role==="tomas") actions = `<p class="muted">Waiting for the analyst decision.</p>`;
+    else {
+      const val = c.limit ?? c.suggested ?? 0;
+      actions = `<div class="field"><label for="lim">Limit to grant (EUR)</label><input id="lim" type="number" min="0" step="5000" value="${val}" inputmode="numeric">
+        <span class="help">Suggested ${eur(c.suggested)}. More than ${Math.round(POLICY.overrideTolerance*100)}% above it counts as an override.</span></div>
+        <div class="field" id="override-wrap" style="display:none"><label for="ovr">Override reason (required)</label><textarea id="ovr" rows="2" placeholder="Why is a higher limit justified?"></textarea></div>
+        <div id="route-msg"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" data-act="submit-decision">Submit decision</button><button class="btn danger" data-act="decline">Decline</button></div>`;
+    }
+  } else if (c.stage==="approval2"){
+    const own = c.submittedBy===role;
+    if(role!=="tomas"){
+      actions = `<div class="callout info">${ICON_INFO}<span>Waiting on ${USERS.tomas.name} (${USERS.tomas.title}). ${own?"You submitted this case, so you can't give the second approval yourself.":""} Switch <b>Acting as</b> at the top to see their view.</span></div>`;
+    } else {
+      actions = `<p style="margin-top:0">${USERS[c.submittedBy].name} proposes <b>${eur(c.limit)}</b>${c.overrideReason?` with this reason: “${esc(c.overrideReason)}”`:""}.</p>
+        <div class="field"><label for="note">Note (optional)</label><textarea id="note" rows="2" placeholder="Visible in the audit trail"></textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="approve2">Approve ${eur(c.limit)}</button><button class="btn" data-act="sendback">Send back</button><button class="btn danger" data-act="decline">Decline</button></div>`;
+    }
+  } else {
+    actions = c.stage==="approved" ? `<div class="callout good">${ICON_INFO}<span>Limit of ${eur(c.limit)} is active. It now counts in the portfolio view.</span></div>`
+      : `<div class="callout bad">${ICON_INFO}<span>Declined. Sales has been told, with the reason from the audit trail.</span></div>`;
+  }
+
+  app.innerHTML = `
+  <div class="page-head"><div><a href="#cases" class="muted" style="text-decoration:none">← Cases</a><h1>${esc(c.company)}</h1><p class="sub">${c.id} · requested ${eur(c.requested)} on ${c.terms} day terms · opened ${rel(c.created)}</p></div><div>${stagePill(c)}</div></div>
+  <div class="card" style="margin-bottom:16px"><div class="card-b">${stepper}</div></div>
+  <div class="grid g-main">
+    <div class="grid" style="align-content:start">
+      <div class="card"><div class="card-h"><h2>${c.stage==="approval2"?"Second approval":c.stage==="decision"?"Your decision":c.stage==="review"?"Data review":"Outcome"}</h2>${avatar(c.stage==="approval2"?"tomas":c.owner,26)}</div><div class="card-b">${actions}</div></div>
+      ${sug ? `<div class="card"><div class="card-h"><h2>Why ${eur(c.suggested)}?</h2><span class="pill brand">Rule set v3</span></div><div class="card-b"><ol class="rules">${sug.steps.map(s=>`<li class="rule ${s.applied||s.effect==="base"?"applied":"skipped"}"><span class="dot">${s.code}</span><span class="rt">${esc(s.title)}</span><span class="rv num">${eur(s.value)}<span class="eff ${s.effect}">${s.effect==="base"?"Starting point":s.applied?(s.factor?"× "+s.factor:"Capped"):"No change"}</span></span><span class="rd">${esc(s.detail)}</span></li>`).join("")}</ol></div></div>`
+       : `<div class="card"><div class="card-h"><h2>Suggestion</h2></div><div class="card-b muted">${c.suggested!=null?`Suggested ${eur(c.suggested)} by rule set v3 when the case was created.`:"No suggestion yet. It's calculated once the data is confirmed."}</div></div>`}
+    </div>
+    <div class="card" style="align-self:start"><div class="card-h"><h2>Audit trail</h2><span class="muted" style="font-size:12px">${c.history.length} events</span></div><div class="card-b">
+      <ul class="audit">${c.history.slice().reverse().map(h=>`<li>${avatar(h.who,26)}<div><div>${esc(h.text)}</div><div class="when">${esc(USERS[h.who].name)} · ${rel(h.at)}</div></div></li>`).join("")}</ul>
+    </div></div>
+  </div>`;
+
+  const limInput = document.getElementById("lim");
+  if(limInput){
+    const update = () => {
+      const v = Number(limInput.value)||0;
+      const over = c.suggested!=null && (v > c.suggested*(1+POLICY.overrideTolerance) || (c.suggested===0 && v>0));
+      document.getElementById("override-wrap").style.display = over ? "" : "none";
+      const r = document.getElementById("route-msg");
+      r.innerHTML = needs2(v)
+        ? `<div class="callout info">${ICON_INFO}<span>Routes to second approval: ${v>POLICY.secondApprovalAbove?`above ${eur(POLICY.secondApprovalAbove)}`:"override above the suggestion"}.</span></div>`
+        : `<div class="callout good">${ICON_INFO}<span>Within your authority. Submitting approves it straight away.</span></div>`;
+    };
+    limInput.addEventListener("input", update); update();
+  }
+  app.dataset.caseId = c.id;
+  app._needs2 = needs2;
+}
+
+function viewPortfolio(){
+  const approvedNew = state.cases.filter(c=>c.stage==="approved" && c.isNew);
+  const accounts = state.accounts.concat(approvedNew.map(c=>({name:c.company, limit:c.limit, exposure:0, isNew:true})));
+  const totL = accounts.reduce((s,a)=>s+a.limit,0), totE = accounts.reduce((s,a)=>s+a.exposure,0);
+  const over = accounts.filter(a=>a.exposure>a.limit).length;
+  const near = accounts.filter(a=>a.exposure<=a.limit && a.exposure/a.limit>=0.9).length;
+  const open = state.cases.filter(c=>OPEN.includes(c.stage));
+  const overdue = state.cases.filter(isOverdue).sort((a,b)=>a.stageSince-b.stageSince);
+  const maxL = Math.max(...accounts.map(a=>Math.max(a.limit,a.exposure)));
+  const sorted = accounts.slice().sort((a,b)=>(b.exposure/b.limit)-(a.exposure/a.limit));
+  const stageCounts = STAGES.map(s=>({...s, n: state.cases.filter(c=>c.stage===s.key).length}));
+  const maxN = Math.max(...stageCounts.map(s=>s.n),1);
+  const status = a => a.exposure>a.limit ? ["bad","Over limit"] : a.exposure/a.limit>=0.9 ? ["warn","Above 90%"] : ["", ""];
+  app.innerHTML = `
+  <div class="page-head"><div><h1>Portfolio</h1><p class="sub">Halvard Supply Co. · all buyers on credit terms · simulated balances</p></div></div>
+  <div class="kpis">
+    <div class="card kpi"><div class="kl">Total limits</div><div class="kv num">${eurShort(totL)}</div><div class="ks">${accounts.length} buyers</div></div>
+    <div class="card kpi"><div class="kl">Open exposure</div><div class="kv num">${eurShort(totE)}</div><div class="ks">${Math.round(totE/totL*100)}% of limits used</div></div>
+    <div class="card kpi"><div class="kl">Over limit</div><div class="kv num" style="color:${over?"var(--bad)":"inherit"}">${over}</div><div class="ks">${near} more above 90%</div></div>
+    <div class="card kpi"><div class="kl">Open cases</div><div class="kv num">${open.length}</div><div class="ks">${eurShort(open.reduce((s,c)=>s+c.requested,0))} requested</div></div>
+    <div class="card kpi"><div class="kl">Overdue approvals</div><div class="kv num" style="color:${overdue.length?"var(--warn)":"inherit"}">${overdue.length}</div><div class="ks">Target ${POLICY.approvalSlaDays} days per stage</div></div>
+  </div>
+  <div class="grid g-main">
+    <div class="card"><div class="card-h"><h2>Exposure against limit</h2>
+      <div class="legend"><span><i style="background:#e9eef3;border:1px solid var(--line-2)"></i>Limit</span><span><i style="background:var(--brand-2)"></i>Exposure</span><span><i style="background:#c98a14"></i>Above 90%</span><span><i style="background:var(--bad)"></i>Over limit</span></div></div>
+      <div class="card-b"><div class="bars" role="list">${sorted.map(a=>{
+        const [cls,lab]=status(a); const u=Math.round(a.exposure/a.limit*100);
+        return `<div class="brow" role="listitem" data-tip="${esc(a.name)}<br>Exposure ${eur(a.exposure)}<br>Limit ${eur(a.limit)}<br>${u}% used">
+          <span class="bn" title="${esc(a.name)}">${esc(a.name)}</span>
+          <div class="track" style="width:${a.limit/maxL*100}%"><div class="fill ${cls}" style="width:${Math.min(a.exposure/a.limit,1.08)*100}%"></div>${a.exposure>a.limit?`<div class="over"></div>`:""}</div>
+          <span class="bv num">${a.isNew?`<span class="pill good">New</span> `:""}<b>${u}%</b> <span class="muted">${eurShort(a.exposure)} / ${eurShort(a.limit)}</span>${lab?`<br><span class="pill ${cls}" style="margin-top:2px">${cls==="bad"?"⚠ ":""}${lab}</span>`:""}</span>
+        </div>`;}).join("")}</div>
+      <p class="muted" style="font-size:12px;margin:14px 0 0">Bar length is the limit. The filled part is what the buyer owes today. Sorted by how much of the limit is used.</p></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><div class="card-h"><h2>Cases by stage</h2></div><div class="card-b"><div class="bars stage-bars">${stageCounts.map(s=>`<div class="brow" data-tip="${s.label}: ${s.n} ${s.n===1?"case":"cases"}"><span class="bn">${s.label}</span><div class="track"><div class="fill" style="width:${s.n/maxN*100}%;${s.n?"min-width:6px":""}"></div></div><span class="bv num"><b>${s.n}</b></span></div>`).join("")}</div></div></div>
+      <div class="card"><div class="card-h"><h2>Overdue approvals</h2><span class="pill warn">${overdue.length}</span></div>
+        ${overdue.length? `<table class="t stack"><thead><tr><th>Case</th><th>Stage</th><th class="right">Waiting</th></tr></thead><tbody>${overdue.map(c=>`<tr class="click" data-href="#case/${c.id}" tabindex="0"><td class="first" data-l="Case"><div style="font-weight:600">${esc(c.company)}</div><div class="muted" style="font-size:12px">${eur(c.limit ?? c.requested)} · ${c.stage==="approval2"?"with "+USERS.tomas.name:"with "+USERS[c.owner].name}</div></td><td data-l="Stage">${stageLabel(c.stage)}</td><td data-l="Waiting" class="right num" style="color:var(--warn);font-weight:600">${Math.floor((now-c.stageSince)/DAY)} days</td></tr>`).join("")}</tbody></table>` : `<div class="empty">Nothing overdue.</div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Actions ---------- */
+function log(c, text){ c.history.push({who:state.role, at:Date.now(), text}); }
+function go(h){ if(location.hash===h) render(); else location.hash=h; }
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-act],[data-filter],[data-q],tr[data-href]");
+  if(!t) return;
+  if(t.dataset.filter){ state.caseFilter=t.dataset.filter; render(); return; }
+  if(t.dataset.q){ go("#search/"+encodeURIComponent(t.dataset.q)); return; }
+  if(t.dataset.href){ go(t.dataset.href); return; }
+  const act = t.dataset.act;
+  if(act==="hide-try"){ state.showTry=false; render(); return; }
+  if(act==="create-case"){
+    const co = companyById(state.draft.id), d = state.draft;
+    const sug = suggestLimit(co, d);
+    const c = seedCase({company:co.name, companyId:co.id, requested:d.requested, suggested:sug.value, limit:null, terms:d.terms, stage:"decision", owner:state.role==="tomas"?"maya":state.role, stageSince:Date.now(), created:Date.now(), isNew:true, history:[]});
+    log(c, `Created application from ${co.sources.length===2?"merged Alpha and Beta records":"a single provider record"}. Reason: ${d.reason}`);
+    log(c, `Provider data confirmed. Rule set v3 suggests ${eur(sug.value)}.`);
+    state.draft = null; state.caseFilter="open";
+    toast(`Case ${c.id} created`);
+    go("#case/"+c.id); return;
+  }
+  const c = state.cases.find(x=>x.id===app.dataset.caseId);
+  if(!c) return;
+  if(act==="confirm-data"){
+    c.stage="decision"; c.stageSince=Date.now();
+    if(c.suggested==null){ c.suggested = Math.floor(c.requested*0.8/5000)*5000; }
+    log(c, `Data confirmed. Suggestion ${eur(c.suggested)}.`); render(); return;
+  }
+  if(act==="submit-decision"){
+    const v = Number(document.getElementById("lim").value)||0;
+    const ovrEl = document.getElementById("ovr");
+    const overVisible = document.getElementById("override-wrap").style.display !== "none";
+    if(v<=0){ toast("Enter a limit, or use Decline."); return; }
+    if(overVisible && !ovrEl.value.trim()){ ovrEl.focus(); toast("An override needs a reason."); return; }
+    c.limit=v; c.submittedBy=state.role; c.overrideReason = overVisible ? ovrEl.value.trim() : null;
+    if(app._needs2(v)){
+      c.stage="approval2"; c.stageSince=Date.now();
+      log(c, `Set limit to ${eur(v)} and sent for second approval${c.overrideReason?` (override: ${c.overrideReason})`:""}.`);
+      toast("Sent to Tomas Ekberg for second approval");
+    } else {
+      c.stage="approved"; c.stageSince=Date.now(); c.approver=null;
+      log(c, `Approved ${eur(v)} within analyst authority.`);
+      toast("Approved. Limit is active.");
+    }
+    render(); return;
+  }
+  if(act==="approve2"){
+    const note = (document.getElementById("note")||{}).value;
+    c.stage="approved"; c.stageSince=Date.now(); c.approver=state.role;
+    log(c, `Second approval given for ${eur(c.limit)}.${note?" Note: "+note:""}`);
+    toast("Approved. Limit is active."); render(); return;
+  }
+  if(act==="sendback"){
+    const note = (document.getElementById("note")||{}).value;
+    c.stage="decision"; c.stageSince=Date.now();
+    log(c, `Sent back to analyst.${note?" Note: "+note:""}`); render(); return;
+  }
+  if(act==="decline"){
+    c.stage="declined"; c.stageSince=Date.now(); c.limit=null;
+    log(c, "Declined."); render(); return;
+  }
+});
+document.addEventListener("keydown", e => { if(e.key==="Enter" && e.target.matches("tr[data-href]")) go(e.target.dataset.href); });
+document.addEventListener("submit", e => {
+  if(e.target.id==="search-form"){ e.preventDefault(); go("#search/"+encodeURIComponent(document.getElementById("q").value.trim())); }
+  if(e.target.id==="apply-form"){ e.preventDefault(); }
+});
+document.addEventListener("input", e => {
+  if(!state.draft) return;
+  if(["req","terms","why"].includes(e.target.id)){
+    state.draft.requested = Math.max(0, Number(document.getElementById("req").value)||0);
+    state.draft.terms = Number(document.getElementById("terms").value);
+    state.draft.reason = document.getElementById("why").value;
+    if(e.target.id!=="why"){
+      const co = companyById(state.draft.id), sug = suggestLimit(co, state.draft);
+      document.getElementById("suggest-card").innerHTML = suggestionPanel(co, state.draft, sug, sug.value>POLICY.secondApprovalAbove);
+    }
+  }
+});
+
+// Tooltip for chart rows
+const tip = document.getElementById("tip");
+document.addEventListener("mousemove", e => {
+  const r = e.target.closest && e.target.closest("[data-tip]");
+  if(!r){ tip.style.opacity=0; return; }
+  tip.innerHTML = r.dataset.tip; tip.style.opacity=1;
+  const x = Math.min(e.clientX+14, innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x+"px"; tip.style.top = (e.clientY+14)+"px";
+});
+
+// Role switcher
+const roleSel = document.getElementById("role-select");
+roleSel.innerHTML = Object.values(USERS).map(u=>`<option value="${u.id}">${u.name} · ${u.title}</option>`).join("");
+roleSel.addEventListener("change", () => { state.role = roleSel.value; toast(`Now acting as ${USERS[state.role].name}`); render(); });
+function paintRole(){ const u=USERS[state.role]; const a=document.getElementById("role-avatar"); a.textContent=u.initials; a.style.background=u.color; roleSel.value=u.id; }
+
+/* ---------- Router ---------- */
+function render(){
+  const h = location.hash.replace(/^#/,"") || "cases";
+  const [route, arg] = [h.split("/")[0], decodeURIComponent(h.split("/").slice(1).join("/"))];
+  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav===route || (route==="apply"&&a.dataset.nav==="search") || (route==="case"&&a.dataset.nav==="cases")));
+  paintRole();
+  if(route==="search") viewSearch(arg);
+  else if(route==="apply") viewApply(arg);
+  else if(route==="case") viewCase(arg);
+  else if(route==="portfolio") viewPortfolio();
+  else viewCases();
+  tip.style.opacity=0;
+}
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0,0); });
+// Allow ?role=tomas for deep links and screenshots
+const qp = new URLSearchParams(location.search);
+if(qp.get("role") && USERS[qp.get("role")]) state.role = qp.get("role");
+if(qp.get("try")==="0") state.showTry=false;
+render();
+})();
+</script>
+</body>
+</html>
